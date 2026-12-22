@@ -1,17 +1,11 @@
 import { defineConfig } from "drizzle-kit";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { validateEnv } from "./src/config/env.validation.js";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-
-process.loadEnvFile(resolve(__dirname, "../.env"));
-
-const url = process.env.DATABASE_URL;
-if (!url) throw new Error("DATABASE_URL is not set (checked ../.env)");
+const env = validateEnv(process.env);
 
 export default defineConfig({
   dialect: "postgresql",
-  schema: resolve(__dirname, "src/db/schema.ts"),
-  out: resolve(__dirname, "drizzle"),
-  dbCredentials: { url },
+  schema: "./src/db/schema.ts",
+  out: "./drizzle",
+  dbCredentials: { url: env.DATABASE_URL },
 });
