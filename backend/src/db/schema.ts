@@ -1,11 +1,10 @@
-import { pgTable, serial, text, uniqueIndex } from "drizzle-orm/pg-core";
+import { boolean, integer, pgTable, varchar } from "drizzle-orm/pg-core";
 
-export const users = pgTable(
-  "users",
-  {
-    id: serial("id").primaryKey(),
-    email: text("email").notNull(),
-    name: text("name"),
-  },
-  (table) => [uniqueIndex("users_email_unique").on(table.email)],
-);
+export const test = pgTable("test", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  text: varchar().notNull(),
+  isActive: boolean("is_active").notNull().default(false),
+});
+
+export type Test = typeof test.$inferSelect;
+export type NewTest = typeof test.$inferInsert;

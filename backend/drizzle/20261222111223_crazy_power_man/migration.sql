@@ -1,0 +1,1 @@
+ALTER TABLE "test" ALTER COLUMN "text" SET NOT NULL;
