@@ -2,21 +2,16 @@ import { createInsertSchema, createSelectSchema, createUpdateSchema } from "driz
 import { z } from "zod";
 import { test } from "../../db/schema.js";
 
-const textSchema = (schema: z.ZodString) => schema.trim().min(1).max(4);
+const textSchema = (schema: z.ZodString) =>
+  schema.trim().min(1, "Текст не может быть пустым").max(4, "Текст не должен превышать 4 символа");
 
-export const responseTestSchema = createSelectSchema(test, {
-  text: textSchema,
-});
+export const responseTestSchema = createSelectSchema(test, { text: textSchema });
 export type TestResponseDto = z.infer<typeof responseTestSchema>;
 
-export const createTestSchema = createInsertSchema(test, {
-  text: textSchema,
-}).strict();
+export const createTestSchema = createInsertSchema(test, { text: textSchema }).strict();
 export type CreateTestDto = z.infer<typeof createTestSchema>;
 
-export const updateTestSchema = createUpdateSchema(test, {
-  text: textSchema,
-}).strict();
+export const updateTestSchema = createUpdateSchema(test, { text: textSchema }).strict();
 export type UpdateTestDto = z.infer<typeof updateTestSchema>;
 
 export const testIdSchema = responseTestSchema.shape.id;

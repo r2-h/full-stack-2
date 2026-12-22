@@ -1,7 +1,7 @@
-import { boolean, integer, pgTable, varchar } from "drizzle-orm/pg-core";
+import { boolean, pgTable, uuid, varchar } from "drizzle-orm/pg-core";
 
 export const test = pgTable("test", {
-  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  id: uuid().primaryKey().defaultRandom(),
   text: varchar().notNull(),
   isActive: boolean("is_active").notNull().default(false),
 });

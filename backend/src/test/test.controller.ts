@@ -1,18 +1,33 @@
-import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
-import { createTestSchema, testIdSchema, type CreateTestDto, type TestId } from "./dto/dto.js";
+import { Body, Controller, Delete, Param, Post } from "@nestjs/common";
+import { ApiCreatedResponse, ApiTags } from "@nestjs/swagger";
+
+import { ApiErrorResponses } from "../common/error-response.dto.js";
+import {
+  createTestSchema,
+  responseTestSchema,
+  testIdSchema,
+  type CreateTestDto,
+  type TestId,
+  type TestResponseDto,
+} from "./dto/dto.js";
 import { TestService } from "./test.service.js";
 
+@ApiTags("test")
 @Controller("test")
 export class TestController {
   constructor(private readonly testService: TestService) {}
 
   @Post()
-  create(@Body({ schema: createTestSchema }) createTestDto: CreateTestDto) {
+  @ApiCreatedResponse({ description: "Тест создан", standardSchema: responseTestSchema })
+  @ApiErrorResponses(400)
+  create(
+    @Body({ schema: createTestSchema }) createTestDto: CreateTestDto,
+  ): Promise<TestResponseDto> {
     return this.testService.create(createTestDto);
   }
 
   @Delete(":id")
-  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiErrorResponses(400, 404)
   async remove(@Param("id", { schema: testIdSchema }) id: TestId): Promise<void> {
     await this.testService.remove(id);
   }

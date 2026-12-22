@@ -1,0 +1,94 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "d62556d0-c33f-497c-abaa-fd5035b15b8c",
+  "prevIds": [
+    "6a1ee980-e2ba-41e1-8c17-e9c3493ae1b7"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "test",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.test.id.default",
+        "s|colprop|public.test.id.type",
+        "s|colprop|public.test.id.identity",
+        "s|colprop|public.test.id.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.test",
+        "n|sch|public",
+        "n|col|public.test.id"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "test",
+        "text"
+      ],
+      "writes": [
+        "s|colprop|public.test.text.default",
+        "s|colprop|public.test.text.type"
+      ],
+      "reads": [
+        "n|tbl|public.test",
+        "n|sch|public",
+        "n|col|public.test.text"
+      ],
+      "sqlHash": "1602d412de501ffe"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "test",
+        "is_active"
+      ],
+      "writes": [
+        "s|colprop|public.test.is_active.default"
+      ],
+      "reads": [
+        "n|tbl|public.test",
+        "n|sch|public",
+        "n|col|public.test.is_active"
+      ],
+      "sqlHash": "e149b99cfaeb21a3"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"test\",\"id\"]",
+      "set": {
+        "type": "uuid",
+        "default": "gen_random_uuid()",
+        "identity": null
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"test\",\"text\"]",
+      "set": {
+        "type": "varchar",
+        "default": null
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"test\",\"is_active\"]",
+      "set": {
+        "default": "false"
+      }
+    }
+  ]
+}
