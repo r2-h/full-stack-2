@@ -3,5 +3,6 @@
   "ignorePatterns": [],
   "sortImports": {
     "newlinesBetween": false
-  }
+  },
+  // "printWidth": 115
 }

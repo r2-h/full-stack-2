@@ -2,16 +2,16 @@ import type { UserConfig } from "@hey-api/openapi-ts";
 
 const config: UserConfig = {
   input: "http://localhost:3000/docs-json",
-  output: "src/shared/api",
+  output: {
+    path: "src/shared/api",
+    postProcess: ["oxfmt"],
+  },
   plugins: [
-    "@hey-api/typescript",
-    "@hey-api/sdk",
     { name: "@hey-api/client-fetch", baseUrl: "http://localhost:3000" },
-    {
-      name: "@tanstack/react-query",
-      includeInEntry: true,
-      useMutation: "use{{name}}",
-    },
+    { enums: "javascript", name: "@hey-api/typescript" },
+    { name: "@tanstack/react-query", includeInEntry: true },
+    "@hey-api/sdk",
+    "@hey-api/schemas",
   ],
 };
 
