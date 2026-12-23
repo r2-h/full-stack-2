@@ -3,7 +3,7 @@ import { ConfigService } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
 import { AppModule } from "./app.module.js";
 import { type Env } from "./config/env.validation.js";
-import { setupSwagger } from "./swagger.js";
+import { setupSwagger } from "./config/swagger.config.js";
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);

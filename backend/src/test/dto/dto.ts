@@ -3,11 +3,15 @@ import { z } from "zod";
 import { test } from "../../db/schema.js";
 
 const textSchema = (schema: z.ZodString) =>
-  schema.trim().min(1, "Текст не может быть пустым").max(4, "Текст не должен превышать 4 символа");
+  schema
+    .trim()
+    .min(2, "Текст не может быть короче 2 символов")
+    .max(4, "Текст не должен превышать 4 символа");
 
 export const responseTestSchema = createSelectSchema(test, { text: textSchema }).meta({
   id: "TestResponse",
 });
+export const responseTestsSchema = z.array(responseTestSchema);
 export type TestResponseDto = z.infer<typeof responseTestSchema>;
 
 export const createTestSchema = createInsertSchema(test, { text: textSchema })

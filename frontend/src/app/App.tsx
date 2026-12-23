@@ -1,7 +1,11 @@
 import { useMutation } from "@tanstack/react-query";
 import { useState, type SubmitEvent } from "react";
-import { createTestMutation, removeTestMutation, type CreateTestData } from "../shared/api";
-import { client } from "../shared/api/client.gen";
+import {
+  createTestMutation,
+  removeTest as removeTestFetch,
+  removeTestMutation,
+  type CreateTest,
+} from "../shared/api";
 import { CreateTestSchema } from "../shared/api/schemas.gen";
 
 function App() {
@@ -15,16 +19,11 @@ function App() {
     const formData = new FormData(e.currentTarget);
     const text = formData.get("text");
 
-    const body: CreateTestData["body"] = { text: typeof text === "string" ? text : "" };
+    const body: CreateTest = { text: text as string };
 
     createTest.mutate({ body });
   };
 
-  const handleRemoveFetch = async () => {
-    const response = await fetch(`${client.getConfig().baseUrl}/test/${encodeURIComponent(id)}`, {
-      method: "DELETE",
-    });
-  };
   const { minLength, maxLength } = CreateTestSchema.properties.text;
 
   return (
@@ -47,7 +46,7 @@ function App() {
       <button type="button" onClick={() => removeTest.mutate({ path: { id } })}>
         Удалить тест
       </button>
-      <button type="button" onClick={handleRemoveFetch}>
+      <button type="button" onClick={() => removeTestFetch({ path: { id } })}>
         Удалить тест (fetch)
       </button>
     </>

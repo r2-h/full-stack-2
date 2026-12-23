@@ -4,10 +4,12 @@ export {
   appControllerGetHelloOptions,
   appControllerGetHelloQueryKey,
   createTestMutation,
+  getAllOptions,
+  getAllQueryKey,
   type QueryKey,
   removeTestMutation,
 } from "./@tanstack/react-query.gen";
-export { appControllerGetHello, createTest, type Options, removeTest } from "./sdk.gen";
+export { appControllerGetHello, createTest, getAll, type Options, removeTest } from "./sdk.gen";
 export type {
   AppControllerGetHelloData,
   AppControllerGetHelloResponses,
@@ -20,9 +22,16 @@ export type {
   CreateTestResponses,
   ErrorResponse400,
   ErrorResponse404,
+  GetAllData,
+  GetAllError,
+  GetAllErrors,
+  GetAllResponse,
+  GetAllResponses,
   RemoveTestData,
   RemoveTestError,
   RemoveTestErrors,
+  RemoveTestResponse,
+  RemoveTestResponses,
   TestId,
   TestResponse,
 } from "./types.gen";

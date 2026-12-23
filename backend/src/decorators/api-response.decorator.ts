@@ -1,11 +1,16 @@
-import { z } from "zod";
+import { applyDecorators } from "@nestjs/common";
 import {
   ApiBadRequestResponse,
+  ApiCreatedResponse,
   ApiForbiddenResponse,
   ApiNotFoundResponse,
+  ApiOkResponse,
+  ApiOperation,
   ApiUnauthorizedResponse,
+  StandardSchemaObject,
+  ApiNoContentResponse,
 } from "@nestjs/swagger";
-import { applyDecorators } from "@nestjs/common";
+import { z } from "zod";
 
 const statusCodeSchema = z.union([
   z.literal(400),
@@ -26,7 +31,7 @@ const errorResponseSchema = (status: StatusCode) =>
     .meta({ id: `ErrorResponse${status}` });
 type ErrorResponseDto = z.infer<ReturnType<typeof errorResponseSchema>>;
 
-export function ApiErrorResponses(...statuses: StatusCode[]) {
+export function ApiErrorResponse(...statuses: StatusCode[]) {
   return applyDecorators(
     ...statuses.map((status) => {
       switch (status) {
@@ -55,4 +60,25 @@ export function ApiErrorResponses(...statuses: StatusCode[]) {
       }
     }),
   );
+}
+
+export function ApiSuccessResponse(
+  operationId: string,
+  status: 200 | 201 | 204,
+  schema?: StandardSchemaObject,
+) {
+  const response = (() => {
+    switch (status) {
+      case 200:
+        return ApiOkResponse({ standardSchema: schema });
+      case 201:
+        return ApiCreatedResponse({ standardSchema: schema });
+      case 204:
+        return ApiNoContentResponse();
+      default:
+        throw new Error(`Unsupported status code: ${status}`);
+    }
+  })();
+
+  return applyDecorators(ApiOperation({ operationId }), response);
 }

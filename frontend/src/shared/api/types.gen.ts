@@ -4,12 +4,6 @@ export type ClientOptions = {
   baseUrl: string;
 };
 
-export type CreateTest = {
-  id?: string;
-  text: string;
-  isActive?: boolean;
-};
-
 export type TestResponse = {
   id: string;
   text: string;
@@ -20,6 +14,12 @@ export type ErrorResponse400 = {
   statusCode: 400;
   error: string;
   message: string | Array<string>;
+};
+
+export type CreateTest = {
+  id?: string;
+  text: string;
+  isActive?: boolean;
 };
 
 export type TestId = string;
@@ -41,6 +41,28 @@ export type AppControllerGetHelloResponses = {
   200: unknown;
 };
 
+export type GetAllData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/test";
+};
+
+export type GetAllErrors = {
+  /**
+   * Некорректный запрос
+   */
+  400: ErrorResponse400;
+};
+
+export type GetAllError = GetAllErrors[keyof GetAllErrors];
+
+export type GetAllResponses = {
+  200: Array<TestResponse>;
+};
+
+export type GetAllResponse = GetAllResponses[keyof GetAllResponses];
+
 export type CreateTestData = {
   body: CreateTest;
   path?: never;
@@ -58,9 +80,6 @@ export type CreateTestErrors = {
 export type CreateTestError = CreateTestErrors[keyof CreateTestErrors];
 
 export type CreateTestResponses = {
-  /**
-   * Тест создан
-   */
   201: TestResponse;
 };
 
@@ -87,3 +106,9 @@ export type RemoveTestErrors = {
 };
 
 export type RemoveTestError = RemoveTestErrors[keyof RemoveTestErrors];
+
+export type RemoveTestResponses = {
+  204: void;
+};
+
+export type RemoveTestResponse = RemoveTestResponses[keyof RemoveTestResponses];

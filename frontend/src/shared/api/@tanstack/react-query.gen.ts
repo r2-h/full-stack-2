@@ -2,14 +2,18 @@
 
 import { type DefaultError, queryOptions, type UseMutationOptions } from "@tanstack/react-query";
 import { client } from "../client.gen";
-import { appControllerGetHello, createTest, type Options, removeTest } from "../sdk.gen";
+import { appControllerGetHello, createTest, getAll, type Options, removeTest } from "../sdk.gen";
 import type {
   AppControllerGetHelloData,
   CreateTestData,
   CreateTestError,
   CreateTestResponse,
+  GetAllData,
+  GetAllError,
+  GetAllResponse,
   RemoveTestData,
   RemoveTestError,
+  RemoveTestResponse,
 } from "../types.gen";
 
 export type QueryKey<TOptions extends Options> = [
@@ -68,6 +72,22 @@ export const appControllerGetHelloOptions = (options?: Options<AppControllerGetH
     queryKey: appControllerGetHelloQueryKey(options),
   });
 
+export const getAllQueryKey = (options?: Options<GetAllData>) => createQueryKey("getAll", options);
+
+export const getAllOptions = (options?: Options<GetAllData>) =>
+  queryOptions<GetAllResponse, GetAllError, GetAllResponse, ReturnType<typeof getAllQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await getAll({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: getAllQueryKey(options),
+  });
+
 export const createTestMutation = (
   options?: Partial<Options<CreateTestData>>,
 ): UseMutationOptions<CreateTestResponse, CreateTestError, Options<CreateTestData>> => {
@@ -90,8 +110,12 @@ export const createTestMutation = (
 
 export const removeTestMutation = (
   options?: Partial<Options<RemoveTestData>>,
-): UseMutationOptions<unknown, RemoveTestError, Options<RemoveTestData>> => {
-  const mutationOptions: UseMutationOptions<unknown, RemoveTestError, Options<RemoveTestData>> = {
+): UseMutationOptions<RemoveTestResponse, RemoveTestError, Options<RemoveTestData>> => {
+  const mutationOptions: UseMutationOptions<
+    RemoveTestResponse,
+    RemoveTestError,
+    Options<RemoveTestData>
+  > = {
     mutationFn: async (fnOptions) => {
       const { data } = await removeTest({
         ...options,
