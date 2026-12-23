@@ -4,6 +4,32 @@ export type ClientOptions = {
   baseUrl: string;
 };
 
+export type CreateTest = {
+  id?: string;
+  text: string;
+  isActive?: boolean;
+};
+
+export type TestResponse = {
+  id: string;
+  text: string;
+  isActive: boolean;
+};
+
+export type ErrorResponse400 = {
+  statusCode: 400;
+  error: string;
+  message: string | Array<string>;
+};
+
+export type TestId = string;
+
+export type ErrorResponse404 = {
+  statusCode: 404;
+  error: string;
+  message: string | Array<string>;
+};
+
 export type AppControllerGetHelloData = {
   body?: never;
   path?: never;
@@ -16,11 +42,7 @@ export type AppControllerGetHelloResponses = {
 };
 
 export type CreateTestData = {
-  body: {
-    id?: string;
-    text: string;
-    isActive?: boolean;
-  };
+  body: CreateTest;
   path?: never;
   query?: never;
   url: "/test";
@@ -30,11 +52,7 @@ export type CreateTestErrors = {
   /**
    * Некорректный запрос
    */
-  400: {
-    statusCode: 400;
-    error: string;
-    message: string | Array<string>;
-  };
+  400: ErrorResponse400;
 };
 
 export type CreateTestError = CreateTestErrors[keyof CreateTestErrors];
@@ -43,11 +61,7 @@ export type CreateTestResponses = {
   /**
    * Тест создан
    */
-  201: {
-    id: string;
-    text: string;
-    isActive: boolean;
-  };
+  201: TestResponse;
 };
 
 export type CreateTestResponse = CreateTestResponses[keyof CreateTestResponses];
@@ -55,7 +69,7 @@ export type CreateTestResponse = CreateTestResponses[keyof CreateTestResponses];
 export type RemoveTestData = {
   body?: never;
   path: {
-    id: string;
+    id: TestId;
   };
   query?: never;
   url: "/test/{id}";
@@ -65,19 +79,11 @@ export type RemoveTestErrors = {
   /**
    * Некорректный запрос
    */
-  400: {
-    statusCode: 400;
-    error: string;
-    message: string | Array<string>;
-  };
+  400: ErrorResponse400;
   /**
    * Ресурс не найден
    */
-  404: {
-    statusCode: 404;
-    error: string;
-    message: string | Array<string>;
-  };
+  404: ErrorResponse404;
 };
 
 export type RemoveTestError = RemoveTestErrors[keyof RemoveTestErrors];

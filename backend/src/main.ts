@@ -8,7 +8,11 @@ import { setupSwagger } from "./swagger.js";
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const config = app.get(ConfigService<Env, true>);
+
   const port = config.getOrThrow("PORT", { infer: true });
+  const CORS = config.getOrThrow("CORS", { infer: true });
+
+  app.enableCors({ origin: [CORS] });
 
   app.useGlobalPipes(new StandardSchemaValidationPipe());
   setupSwagger(app);

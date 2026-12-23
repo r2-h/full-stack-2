@@ -2,7 +2,8 @@ import { z } from "zod";
 
 export const envSchema = z.object({
   DATABASE_URL: z.url(),
-  PORT: z.coerce.number().int().positive(), 
+  PORT: z.coerce.number().int().positive(),
+  CORS: z.string(),
 });
 
 export type Env = z.infer<typeof envSchema>;

@@ -17,11 +17,13 @@ const statusCodeSchema = z.union([
 type StatusCode = z.infer<typeof statusCodeSchema>;
 
 const errorResponseSchema = (status: StatusCode) =>
-  z.object({
-    statusCode: z.literal(status),
-    error: z.string(),
-    message: z.union([z.string(), z.array(z.string())]),
-  });
+  z
+    .object({
+      statusCode: z.literal(status),
+      error: z.string(),
+      message: z.union([z.string(), z.array(z.string())]),
+    })
+    .meta({ id: `ErrorResponse${status}` });
 type ErrorResponseDto = z.infer<ReturnType<typeof errorResponseSchema>>;
 
 export function ApiErrorResponses(...statuses: StatusCode[]) {
