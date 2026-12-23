@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Param, Post } from "@nestjs/common";
-import { ApiCreatedResponse, ApiTags } from "@nestjs/swagger";
+import { ApiCreatedResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
 
 import { ApiErrorResponses } from "../common/error-response.dto.js";
 import {
@@ -18,6 +18,7 @@ export class TestController {
   constructor(private readonly testService: TestService) {}
 
   @Post()
+  @ApiOperation({ operationId: "createTest" })
   @ApiCreatedResponse({ description: "Тест создан", standardSchema: responseTestSchema })
   @ApiErrorResponses(400)
   create(
@@ -27,6 +28,7 @@ export class TestController {
   }
 
   @Delete(":id")
+  @ApiOperation({ operationId: "removeTest" })
   @ApiErrorResponses(400, 404)
   async remove(@Param("id", { schema: testIdSchema }) id: TestId): Promise<void> {
     await this.testService.remove(id);
