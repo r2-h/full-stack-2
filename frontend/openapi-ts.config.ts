@@ -1,8 +1,12 @@
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import type { UserConfig } from "@hey-api/openapi-ts";
 
-process.loadEnvFile(".env");
-const server = process.env.SERVER;
-if (!server) throw new Error("SERVER is not defined in .env");
+// Local codegen reads the single repo-root .env (production builds skip codegen entirely)
+const envFile = resolve(process.cwd(), "../.env");
+if (existsSync(envFile)) process.loadEnvFile(envFile);
+
+const server = `http://localhost:${process.env.PORT ?? 3000}`;
 
 const config: UserConfig = {
   input: `${server}/docs-json`,

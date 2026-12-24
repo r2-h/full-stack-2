@@ -9,7 +9,8 @@ import { TestModule } from "./test/test.module.js";
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
+    // The single .env lives in the repo root; in production the file is absent and env vars come from compose
+    ConfigModule.forRoot({ isGlobal: true, envFilePath: "../.env", validate: validateEnv }),
     DrizzleModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService<Env, true>) => ({
