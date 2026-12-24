@@ -99,7 +99,6 @@ jobs:
     environment: production
     permissions:
       contents: read
-      packages: read
     env:
       VPS_HOST: ${{ secrets.VPS_HOST }}
       VPS_USER: ${{ secrets.VPS_USER }}
@@ -136,15 +135,13 @@ jobs:
         run: scp -P "$VPS_PORT" compose.prod.yaml "$VPS_USER@$VPS_HOST:$APP_DIR/compose.prod.yaml"
       - name: Pull images, migrate database and restart
         env:
-          GHCR_ACTOR: ${{ github.actor }}
-          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IMAGE_TAG: ${{ github.sha }}
         run: |
           ssh -p "$VPS_PORT" "$VPS_USER@$VPS_HOST" "bash -s" <<REMOTE
           set -euo pipefail
           cd "$APP_DIR"
-          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_ACTOR" --password-stdin
           export IMAGE_TAG="$IMAGE_TAG"
+          # GHCR images are public, so no docker login is needed on the VPS
           docker compose -f compose.prod.yaml pull
           docker compose -f compose.prod.yaml run --rm migrate
           docker compose -f compose.prod.yaml up -d --remove-orphans
