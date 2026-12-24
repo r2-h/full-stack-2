@@ -38,7 +38,7 @@ export const appControllerGetHello = <ThrowOnError extends boolean = false>(
   options?: Options<AppControllerGetHelloData, ThrowOnError>,
 ): RequestResult<AppControllerGetHelloResponses, unknown, ThrowOnError> =>
   (options?.client ?? client).get<AppControllerGetHelloResponses, unknown, ThrowOnError>({
-    url: "/",
+    url: "/api",
     ...options,
   });
 
@@ -46,7 +46,7 @@ export const getAll = <ThrowOnError extends boolean = false>(
   options?: Options<GetAllData, ThrowOnError>,
 ): RequestResult<GetAllResponses, GetAllErrors, ThrowOnError> =>
   (options?.client ?? client).get<GetAllResponses, GetAllErrors, ThrowOnError>({
-    url: "/test",
+    url: "/api/test",
     ...options,
   });
 
@@ -54,7 +54,7 @@ export const createTest = <ThrowOnError extends boolean = false>(
   options: Options<CreateTestData, ThrowOnError>,
 ): RequestResult<CreateTestResponses, CreateTestErrors, ThrowOnError> =>
   (options.client ?? client).post<CreateTestResponses, CreateTestErrors, ThrowOnError>({
-    url: "/test",
+    url: "/api/test",
     ...options,
     headers: {
       "Content-Type": "application/json",
@@ -66,6 +66,6 @@ export const removeTest = <ThrowOnError extends boolean = false>(
   options: Options<RemoveTestData, ThrowOnError>,
 ): RequestResult<RemoveTestResponses, RemoveTestErrors, ThrowOnError> =>
   (options.client ?? client).delete<RemoveTestResponses, RemoveTestErrors, ThrowOnError>({
-    url: "/test/{id}",
+    url: "/api/test/{id}",
     ...options,
   });

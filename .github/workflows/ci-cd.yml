@@ -1,24 +1,48 @@
+# CI/CD пайплайн: проверки -> сборка Docker-образов в GHCR -> деплой на VPS по SSH.
+#
+# Что нужно один раз настроить в GitHub (Settings -> Secrets and variables -> Actions):
+#   VPS_HOST     — IP или домен сервера
+#   VPS_USER     — пользователь SSH (обычно root)
+#   VPS_SSH_KEY  — приватный SSH-ключ целиком (от -----BEGIN ... PRIVATE KEY----- до END),
+#                  не публичный ключ .pub
+#   VPS_PORT     — необязательно, по умолчанию 22
+#
+# На VPS заранее должны быть: Docker + compose plugin и папка проекта
+# (например /opt/full-stack-2) с файлом .env. Репозиторий клонируется туда вручную.
+
 name: CI/CD
 
+# Когда запускается пайплайн:
+#   push в main      — проверки, сборка образов и деплой;
+#   pull_request     — только проверки (деплой пропускается условием в jobs);
+#   workflow_dispatch — ручной запуск кнопкой из вкладки Actions.
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
 
+# Не запускаем два пайплайна одной ветки одновременно.
+# Текущий не отменяем, чтобы не оборвать деплой на середине.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
+# Минимальные права токена по умолчанию; job сборки образов расширит их до packages: write.
 permissions:
   contents: read
 
+# Общие переменные пайплайна. При копировании в другой проект поменяй:
+#   NODE_VERSION — версию Node,
+#   IMAGE_PREFIX — владельца и имя проекта в GHCR (строчные буквы!),
+#   APP_DIR      — папку проекта на VPS (там compose.prod.yaml и .env).
 env:
   NODE_VERSION: "26"
   IMAGE_PREFIX: ghcr.io/r2-h/full-stack-2
   APP_DIR: /opt/full-stack-2
 
 jobs:
+  # Проверка backend: установка зависимостей, линтер, сборка.
   backend:
     runs-on: ubuntu-latest
     defaults:
@@ -35,13 +59,14 @@ jobs:
       - run: npm run lint
       - run: npm run build
 
+  # Проверка frontend: линтер и сборка.
+  # API-клиент генерируется вручную и лежит в репозитории, поэтому при сборке
+  # backend не нужен.
   frontend:
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: frontend
-    env:
-      SKIP_OPENAPI: "true"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -53,20 +78,25 @@ jobs:
       - run: npm run lint
       - run: npm run build
 
+  # Сборка Docker-образов и пуш в GHCR.
+  # Запускается только после успешных проверок и только из main
+  # (на pull_request образы не собираются и деплой не идёт).
   images:
     needs: [backend, frontend]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      packages: write
+      packages: write # разрешение на пуш образов в ghcr.io
     strategy:
       fail-fast: false
+      # Матрица: один job собирает разные образы из разных папок и этапов Dockerfile.
+      # Добавляешь новый образ — просто добавляешь строку в include.
       matrix:
         include:
           - image: backend
-            context: backend
-            target: runtime
+            context: backend # папка контекста сборки
+            target: runtime # имя этапа (FROM ... AS runtime) в Dockerfile
           - image: backend-migrate
             context: backend
             target: migrate
@@ -75,7 +105,9 @@ jobs:
             target: runtime
     steps:
       - uses: actions/checkout@v4
+      # Buildx — сборщик Docker с кэшем; его требует build-push-action
       - uses: docker/setup-buildx-action@v3
+      # Логин в GHCR. В CI для этого можно использовать встроенный GITHUB_TOKEN.
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io
@@ -86,16 +118,24 @@ jobs:
           context: ./${{ matrix.context }}
           target: ${{ matrix.target }}
           push: true
+          # Два тега:
+          #   тег по SHA коммита — неизменяемый, именно его деплоит deploy;
+          #   latest — удобно для ручных запусков на сервере.
           tags: |
             ${{ env.IMAGE_PREFIX }}-${{ matrix.image }}:${{ github.sha }}
             ${{ env.IMAGE_PREFIX }}-${{ matrix.image }}:latest
+          # Кэш слоёв между запусками в GitHub Actions cache,
+          # отдельный scope для каждого образа.
           cache-from: type=gha,scope=${{ matrix.image }}
           cache-to: type=gha,mode=max,scope=${{ matrix.image }}
 
+  # Деплой на VPS: копируем compose-файл, скачиваем образы и перезапускаем стек.
   deploy:
     needs: images
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    # Окружение production: можно включить ручное подтверждение деплоя
+    # или хранить отдельные секреты окружения.
     environment: production
     permissions:
       contents: read
@@ -104,7 +144,9 @@ jobs:
       VPS_USER: ${{ secrets.VPS_USER }}
       VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
     steps:
+      # Нужен compose.prod.yaml из репозитория
       - uses: actions/checkout@v4
+      # Понятная ошибка сразу, если забыли заполнить секреты
       - name: Validate deployment secrets
         env:
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
@@ -115,6 +157,10 @@ jobs:
               exit 1
             fi
           done
+      # Готовим SSH-ключ на runner'е.
+      # tr -d '\r' убирает Windows-переводы строк: иначе ssh падает с "error in libcrypto".
+      # Проверки ниже ловят частую ошибку: в секрет положили публичный ключ (.pub)
+      # или ключ с паролем/обрезанный.
       - name: Configure SSH
         env:
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
@@ -130,20 +176,34 @@ jobs:
             echo "::error::VPS_SSH_KEY is not a valid unencrypted private key"
             exit 1
           fi
+          # Заранее запоминаем ключ сервера, чтобы ssh не спрашивал подтверждение
           ssh-keyscan -p "$VPS_PORT" -H "$VPS_HOST" >> ~/.ssh/known_hosts
+      # Обновляем compose.prod.yaml на сервере (он мог измениться в репозитории).
+      # .env не копируем: он лежит на сервере постоянно и не хранится в git.
       - name: Upload compose file
         run: scp -P "$VPS_PORT" compose.prod.yaml "$VPS_USER@$VPS_HOST:$APP_DIR/compose.prod.yaml"
-      - name: Pull images, migrate database and restart
+      # Выполняем команды на VPS одним SSH-сеансом.
+      # IMAGE_TAG = SHA текущего коммита: деплоим именно образы из этой сборки.
+      # Кавычки вокруг REMOTE ('REMOTE') не дают локальному shell раскрыть переменные:
+      # все $ внутри скрипта выполняются уже на сервере.
+      - name: Pull images and restart stack
         env:
           IMAGE_TAG: ${{ github.sha }}
         run: |
-          ssh -p "$VPS_PORT" "$VPS_USER@$VPS_HOST" "bash -s" <<REMOTE
+          ssh -p "$VPS_PORT" "$VPS_USER@$VPS_HOST" "APP_DIR='$APP_DIR' IMAGE_TAG='$IMAGE_TAG' bash -s" <<'REMOTE'
           set -euo pipefail
           cd "$APP_DIR"
-          export IMAGE_TAG="$IMAGE_TAG"
-          # GHCR images are public, so no docker login is needed on the VPS
+
+          # GHCR-пакеты публичные, поэтому docker login на VPS не нужен.
+          # Скачиваем образы заранее, чтобы обновление прошло предсказуемо.
           docker compose -f compose.prod.yaml pull
-          docker compose -f compose.prod.yaml run --rm migrate
+
+          # up -d сам пройдёт по цепочке depends_on из compose:
+          # db (ждём healthy) -> migrate (ждём успешного завершения)
+          # -> backend (ждём healthy) -> frontend.
+          # Флаг --remove-orphans удаляет контейнеры сервисов, которых больше нет в compose.
           docker compose -f compose.prod.yaml up -d --remove-orphans
+
+          # Чистим старые неиспользуемые слои образов, чтобы не забивать диск VPS.
           docker image prune -f
           REMOTE

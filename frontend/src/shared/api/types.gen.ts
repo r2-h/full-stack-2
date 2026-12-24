@@ -34,7 +34,7 @@ export type AppControllerGetHelloData = {
   body?: never;
   path?: never;
   query?: never;
-  url: "/";
+  url: "/api";
 };
 
 export type AppControllerGetHelloResponses = {
@@ -45,7 +45,7 @@ export type GetAllData = {
   body?: never;
   path?: never;
   query?: never;
-  url: "/test";
+  url: "/api/test";
 };
 
 export type GetAllErrors = {
@@ -67,7 +67,7 @@ export type CreateTestData = {
   body: CreateTest;
   path?: never;
   query?: never;
-  url: "/test";
+  url: "/api/test";
 };
 
 export type CreateTestErrors = {
@@ -91,7 +91,7 @@ export type RemoveTestData = {
     id: TestId;
   };
   query?: never;
-  url: "/test/{id}";
+  url: "/api/test/{id}";
 };
 
 export type RemoveTestErrors = {

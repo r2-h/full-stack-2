@@ -14,13 +14,16 @@ async function bootstrap() {
 
   app.enableCors({ origin: [CORS] });
 
+
+  app.setGlobalPrefix("api");
+
   app.useGlobalPipes(new StandardSchemaValidationPipe());
   setupSwagger(app);
 
   await app.listen(port);
 
   const logger = new Logger("Bootstrap");
-  logger.log(`Backend is running on http://localhost:${port}`);
-  logger.log(`swagger is running on http://localhost:${port}/docs`);
+  logger.log(`Backend is running on http://localhost:${port}/api`);
+  logger.log(`swagger is running on http://localhost:${port}/api/docs`);
 }
 await bootstrap();

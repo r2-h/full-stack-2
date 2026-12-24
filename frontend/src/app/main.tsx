@@ -5,8 +5,7 @@ import "./index.css";
 import App from "./App.tsx";
 import { Providers } from "./providers.tsx";
 
-// Same origin in dev (Vite proxy) and production (nginx); VITE_API_URL overrides it
-client.setConfig({ baseUrl: import.meta.env.VITE_API_URL ?? "" });
+client.setConfig({ baseUrl: import.meta.env.VITE_API_URL });
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -14,4 +13,4 @@ createRoot(document.getElementById("root")!).render(
       <App />
     </Providers>
   </StrictMode>,
-); ///
+);

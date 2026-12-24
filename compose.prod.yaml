@@ -1,34 +1,61 @@
+# Production-стек для VPS: база данных, миграции, backend и frontend.
+# Запуск на сервере из папки с этим файлом и .env:
+#   docker compose -f compose.prod.yaml up -d
+#
+# Все значения вида ${ИМЯ} compose берёт из файла .env рядом с этим файлом
+# (или из переменных окружения, если они заданы).
+# Запись ${ИМЯ:?текст} значит "переменная обязательна": если её нет, compose
+# остановится с понятной ошибкой, а не запустит сломанный стек.
+
+# Имя compose-проекта: им префиксуются контейнеры, сеть и volumes:
+# full-stack-2-db-1, full-stack-2_backend_1, full-stack-2_db_data и т.д.
 name: full-stack-2
 
 services:
+  # PostgreSQL. Данные лежат в volume db_data и сохраняются между перезапусками.
   db:
     image: postgres:18
+    # Перезапускать контейнер после падения и при старте Docker,
+    # но не после ручной остановки (docker compose stop)
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
       POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB is required}
     volumes:
+      # Именованный volume: база не пропадёт при пересоздании контейнера
       - db_data:/var/lib/postgresql
     healthcheck:
+      # pg_isready проверяет, что база уже принимает подключения.
+      # $$ нужен, чтобы переменные POSTGRES_USER/POSTGRES_DB раскрылись
+      # внутри контейнера, а не на этапе чтения compose-файла.
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 10
 
+  # Одноразовая задача: применить миграции Drizzle из образа backend-migrate.
+  # Compose запустит её перед backend и дождётся успешного завершения (код 0).
+  # Если миграция упадёт, backend и frontend не запустятся.
   migrate:
-    image: ghcr.io/${GHCR_OWNER:-r2-h}/full-stack-2-backend-migrate:${IMAGE_TAG:?IMAGE_TAG is required}
+    image: ghcr.io/${GHCR_OWNER:?GHCR_OWNER is required}/full-stack-2-backend-migrate:${IMAGE_TAG:?IMAGE_TAG is required}
+    # Это разовая задача, перезапускать её не нужно
     restart: "no"
     environment:
+      # Хост в DATABASE_URL внутри контейнеров — db (имя сервиса), а не localhost!
       DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required}
+      # PORT и CORS обязательны в схеме валидации env backend,
+      # хотя самим миграциям они не нужны
       PORT: ${PORT:-3000}
       CORS: ${CORS:?CORS is required}
     depends_on:
       db:
+        # Ждём, пока healthcheck базы не станет healthy
         condition: service_healthy
 
+  # API на NestJS.
   backend:
-    image: ghcr.io/${GHCR_OWNER:-r2-h}/full-stack-2-backend:${IMAGE_TAG:?IMAGE_TAG is required}
+    image: ghcr.io/${GHCR_OWNER:?GHCR_OWNER is required}/full-stack-2-backend:${IMAGE_TAG:?IMAGE_TAG is required}
     restart: unless-stopped
     environment:
       NODE_ENV: production
@@ -39,21 +66,30 @@ services:
       db:
         condition: service_healthy
       migrate:
+        # Backend стартует только после успешного завершения миграций
         condition: service_completed_successfully
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/ > /dev/null || exit 1"]
+      # Проверяем, что приложение реально отвечает на HTTP-запрос.
+      # /api — корневой маршрут AppController с учётом глобального префикса.
+      # Порт 3000 должен совпадать с PORT и с proxy_pass в nginx.conf.
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api > /dev/null || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 5
 
+  # Nginx со статикой React. Запросы /api/... проксирует в backend.
   frontend:
-    image: ghcr.io/${GHCR_OWNER:-r2-h}/full-stack-2-frontend:${IMAGE_TAG:?IMAGE_TAG is required}
+    image: ghcr.io/${GHCR_OWNER:?GHCR_OWNER is required}/full-stack-2-frontend:${IMAGE_TAG:?IMAGE_TAG is required}
     restart: unless-stopped
     ports:
+      # Слева порт на сервере (FRONTEND_PORT из .env), справа порт внутри контейнера.
+      # 80 на VPS — стандартный HTTP-порт, сайт открывается по http://<IP>.
       - "${FRONTEND_PORT:-80}:80"
     depends_on:
       backend:
+        # Frontend стартует только после того, как backend прошёл healthcheck
         condition: service_healthy
 
+# Именованные volume. Данные физически лежат на сервере в /var/lib/docker/volumes/.
 volumes:
   db_data:
