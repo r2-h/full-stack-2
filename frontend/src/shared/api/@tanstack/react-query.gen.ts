@@ -2,7 +2,14 @@
 
 import { type DefaultError, queryOptions, type UseMutationOptions } from "@tanstack/react-query";
 import { client } from "../client.gen";
-import { appControllerGetHello, createTest, getAll, type Options, removeTest } from "../sdk.gen";
+import {
+  appControllerGetHello,
+  createTest,
+  getAll,
+  type Options,
+  removeTest,
+  updateTest,
+} from "../sdk.gen";
 import type {
   AppControllerGetHelloData,
   CreateTestData,
@@ -14,6 +21,9 @@ import type {
   RemoveTestData,
   RemoveTestError,
   RemoveTestResponse,
+  UpdateTestData,
+  UpdateTestError,
+  UpdateTestResponse,
 } from "../types.gen";
 
 export type QueryKey<TOptions extends Options> = [
@@ -118,6 +128,26 @@ export const removeTestMutation = (
   > = {
     mutationFn: async (fnOptions) => {
       const { data } = await removeTest({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      });
+      return data;
+    },
+  };
+  return mutationOptions;
+};
+
+export const updateTestMutation = (
+  options?: Partial<Options<UpdateTestData>>,
+): UseMutationOptions<UpdateTestResponse, UpdateTestError, Options<UpdateTestData>> => {
+  const mutationOptions: UseMutationOptions<
+    UpdateTestResponse,
+    UpdateTestError,
+    Options<UpdateTestData>
+  > = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await updateTest({
         ...options,
         ...fnOptions,
         throwOnError: true,

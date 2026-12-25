@@ -1,6 +1,7 @@
 import { resolve } from "node:path";
 import { heyApiPlugin } from "@hey-api/vite-plugin";
 import babel from "@rolldown/plugin-babel";
+import tailwindcss from "@tailwindcss/vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig, type PluginOption } from "vite";
 
@@ -16,6 +17,7 @@ export default defineConfig(async () => {
     // При vite build плагин игнорируется, сборка использует закоммиченный клиент
     // и не требует запущенного backend.
     heyApiPlugin({ config: openapiConfig, vite: { apply: "serve" } }),
+    tailwindcss(),
   ];
 
   return {

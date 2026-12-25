@@ -14,6 +14,9 @@ import type {
   RemoveTestData,
   RemoveTestErrors,
   RemoveTestResponses,
+  UpdateTestData,
+  UpdateTestErrors,
+  UpdateTestResponses,
 } from "./types.gen";
 
 export type Options<
@@ -68,4 +71,16 @@ export const removeTest = <ThrowOnError extends boolean = false>(
   (options.client ?? client).delete<RemoveTestResponses, RemoveTestErrors, ThrowOnError>({
     url: "/api/test/{id}",
     ...options,
+  });
+
+export const updateTest = <ThrowOnError extends boolean = false>(
+  options: Options<UpdateTestData, ThrowOnError>,
+): RequestResult<UpdateTestResponses, UpdateTestErrors, ThrowOnError> =>
+  (options.client ?? client).patch<UpdateTestResponses, UpdateTestErrors, ThrowOnError>({
+    url: "/api/test/{id}",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
   });

@@ -24,6 +24,12 @@ export type CreateTest = {
 
 export type TestId = string;
 
+export type UpdateTest = {
+  id?: string;
+  text?: string;
+  isActive?: boolean;
+};
+
 export type ErrorResponse404 = {
   statusCode: 404;
   error: string;
@@ -112,3 +118,31 @@ export type RemoveTestResponses = {
 };
 
 export type RemoveTestResponse = RemoveTestResponses[keyof RemoveTestResponses];
+
+export type UpdateTestData = {
+  body: UpdateTest;
+  path: {
+    id: TestId;
+  };
+  query?: never;
+  url: "/api/test/{id}";
+};
+
+export type UpdateTestErrors = {
+  /**
+   * Некорректный запрос
+   */
+  400: ErrorResponse400;
+  /**
+   * Ресурс не найден
+   */
+  404: ErrorResponse404;
+};
+
+export type UpdateTestError = UpdateTestErrors[keyof UpdateTestErrors];
+
+export type UpdateTestResponses = {
+  200: TestResponse;
+};
+
+export type UpdateTestResponse = UpdateTestResponses[keyof UpdateTestResponses];

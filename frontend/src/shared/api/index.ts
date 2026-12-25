@@ -8,8 +8,16 @@ export {
   getAllQueryKey,
   type QueryKey,
   removeTestMutation,
+  updateTestMutation,
 } from "./@tanstack/react-query.gen";
-export { appControllerGetHello, createTest, getAll, type Options, removeTest } from "./sdk.gen";
+export {
+  appControllerGetHello,
+  createTest,
+  getAll,
+  type Options,
+  removeTest,
+  updateTest,
+} from "./sdk.gen";
 export type {
   AppControllerGetHelloData,
   AppControllerGetHelloResponses,
@@ -34,4 +42,10 @@ export type {
   RemoveTestResponses,
   TestId,
   TestResponse,
+  UpdateTest,
+  UpdateTestData,
+  UpdateTestError,
+  UpdateTestErrors,
+  UpdateTestResponse,
+  UpdateTestResponses,
 } from "./types.gen";

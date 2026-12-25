@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Post } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Patch, Post } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
 
 import { ApiErrorResponse, ApiSuccessResponse } from "../decorators/api-response.decorator.js";
@@ -7,9 +7,11 @@ import {
   responseTestSchema,
   responseTestsSchema,
   testIdSchema,
+  updateTestSchema,
   type CreateTestDto,
   type TestId,
   type TestResponseDto,
+  type UpdateTestDto,
 } from "./dto/dto.js";
 import { TestService } from "./test.service.js";
 
@@ -32,6 +34,16 @@ export class TestController {
     @Body({ schema: createTestSchema }) createTestDto: CreateTestDto,
   ): Promise<TestResponseDto> {
     return this.testService.create(createTestDto);
+  }
+
+  @Patch(":id")
+  @ApiSuccessResponse("updateTest", 200, responseTestSchema)
+  @ApiErrorResponse(400, 404)
+  update(
+    @Param("id", { schema: testIdSchema }) id: TestId,
+    @Body({ schema: updateTestSchema }) updateTestDto: UpdateTestDto,
+  ): Promise<TestResponseDto> {
+    return this.testService.update(id, updateTestDto);
   }
 
   @Delete(":id")
