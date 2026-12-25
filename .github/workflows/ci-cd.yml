@@ -1,15 +1,3 @@
-# CI/CD пайплайн: проверки -> сборка Docker-образов в GHCR -> деплой на VPS по SSH.
-#
-# Что нужно один раз настроить в GitHub (Settings -> Secrets and variables -> Actions):
-#   VPS_HOST     — IP или домен сервера
-#   VPS_USER     — пользователь SSH (обычно root)
-#   VPS_SSH_KEY  — приватный SSH-ключ целиком (от -----BEGIN ... PRIVATE KEY----- до END),
-#                  не публичный ключ .pub
-#   VPS_PORT     — необязательно, по умолчанию 22
-#
-# На VPS заранее должны быть: Docker + compose plugin и папка проекта
-# (например /opt/full-stack-2) с файлом .env. Репозиторий клонируется туда вручную.
-
 name: CI/CD
 
 # Когда запускается пайплайн:

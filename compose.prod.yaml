@@ -34,6 +34,31 @@ services:
       timeout: 5s
       retries: 10
 
+  # Drizzle Gateway — self-hosted веб-интерфейс Drizzle Studio для просмотра данных в БД.
+  # Живёт в той же Docker-сети, что и db, поэтому подключается к ней по хосту db:5432
+  # (в UI при добавлении подключения укажите host = db).
+  # Порт публикуем только на loopback сервера: из интернета Gateway недоступен,
+  # с ноутбука открываем через SSH-туннель:
+  #   ssh -L 4983:127.0.0.1:4983 user@server  ->  http://localhost:4983
+  gateway:
+    image: ghcr.io/drizzle-team/gateway:latest
+    restart: unless-stopped
+    environment:
+      PORT: 4983
+      # Рабочая директория образа — /, поэтому ./app указывает на /app (см. volume ниже)
+      STORE_PATH: ./app
+      # Мастер-пароль для входа в веб-интерфейс; задаётся в .env на сервере
+      MASTERPASS: ${GATEWAY_MASTERPASS:?GATEWAY_MASTERPASS is required}
+    ports:
+      # Только loopback: снаружи порт не доступен, с ноутбука — через SSH-туннель
+      - "127.0.0.1:4983:4983"
+    volumes:
+      # Сохранённые подключения к БД переживают пересоздание контейнера
+      - gateway_data:/app
+    depends_on:
+      db:
+        condition: service_healthy
+
   # Одноразовая задача: применить миграции Drizzle из образа backend-migrate.
   # Compose запустит её перед backend и дождётся успешного завершения (код 0).
   # Если миграция упадёт, backend и frontend не запустятся.
@@ -93,3 +118,4 @@ services:
 # Именованные volume. Данные физически лежат на сервере в /var/lib/docker/volumes/.
 volumes:
   db_data:
+  gateway_data:
